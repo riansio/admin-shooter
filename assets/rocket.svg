@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 80">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8fcff"/><stop offset=".48" stop-color="#48dfff"/><stop offset="1" stop-color="#2876df"/></linearGradient>
+    <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff96b"/><stop offset="1" stop-color="#ff542f"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="2.3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g filter="url(#glow)" stroke="#bffaff" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M22 57 9 67l3-20 9-9M42 57l13 10-3-20-9-9" fill="#3268d9"/>
+    <path d="M32 4C24 17 18 32 19 57l13 12 13-12C46 32 40 17 32 4Z" fill="url(#body)"/>
+    <path d="M22 44h20M25 29h14" fill="none" opacity=".7"/>
+    <path d="M27 29a5 5 0 0 1 10 0v8H27Z" fill="#142a58" stroke="#69ffff"/>
+    <path d="M27 67 32 79l5-12-5 4Z" fill="url(#fire)" stroke="#ffcf65"/>
+  </g>
+</svg>

@@ -9,10 +9,10 @@ from pathlib import Path
 
 
 ASSET_DIR = Path(__file__).resolve().parent / "assets"
-img_hero = str(ASSET_DIR / "rocket.xpm")
-img_enemy = str(ASSET_DIR / "ufo.xpm")
-img_bullet = str(ASSET_DIR / "bullet.xpm")
-img_ast = str(ASSET_DIR / "asteroid.xpm")
+img_hero = str(ASSET_DIR / "rocket.svg")
+img_enemy = str(ASSET_DIR / "ufo.svg")
+img_bullet = str(ASSET_DIR / "bullet.svg")
+img_ast = str(ASSET_DIR / "asteroid.svg")
 
 score = 0
 lost = 0
@@ -32,7 +32,7 @@ font_small = font.Font(None, 24)
 
 
 def load_sprite(path, size, fallback_color):
-    """Load a repository sprite and scale it; draw a fallback if missing."""
+    """Load a transparent SVG sprite and scale it; draw a fallback if unsupported."""
     try:
         return transform.smoothscale(image.load(path).convert_alpha(), size)
     except (error, FileNotFoundError):
@@ -133,7 +133,6 @@ def draw_background():
         draw.line(window, (5, 8 + shade // 3, shade), (0, y), (win_width, y))
     for x, y, radius in stars:
         draw.circle(window, (95 + radius * 35, 155 + radius * 25, 255), (x, y), radius)
-    # Subtle horizon glow and frame lines.
     draw.line(window, (20, 190, 255), (0, 57), (win_width, 57), 1)
     draw.line(window, (18, 106, 175), (12, win_height - 12), (win_width - 12, win_height - 12), 1)
 
@@ -191,7 +190,6 @@ while run:
             score += 1
             monster.respawn()
 
-        # Short hit cooldown prevents one overlap from removing all lives.
         collisions = sprite.spritecollide(ship, monsters, False) + sprite.spritecollide(ship, asteroids, False)
         if collisions and timer() - last_hit_time >= 1.0:
             life -= 1
