@@ -18,7 +18,7 @@ AMBIENCE_PATH = ASSET_DIR / "deep_space.wav"
 score = 0
 lost = 0
 goal = 10
-max_lost = 3
+max_lost = 10
 life = 3
 
 win_width = 800
@@ -112,6 +112,7 @@ class Enemy(GameSprite):
             self.rect.x += self.drift
             if self.rect.left < 0 or self.rect.right > win_width:
                 self.drift *= -1
+        # Count each UFO or asteroid that passes the bottom edge, then respawn it above the screen.
         if self.rect.top > win_height:
             global lost
             lost += 1
@@ -218,6 +219,7 @@ while run:
         if e.type == QUIT:
             run = False
         elif e.type == KEYDOWN and e.key == K_SPACE and not finish:
+            # Five shots per magazine; after the fifth shot, reload for three seconds.
             if num_fire < 5 and not rel_time:
                 num_fire += 1
                 if fire_sound is not None:
@@ -242,6 +244,7 @@ while run:
             score += 1
             monster.respawn()
 
+        # Each collision with a UFO or asteroid costs one of the three lives.
         collisions = sprite.spritecollide(ship, monsters, False) + sprite.spritecollide(ship, asteroids, False)
         if collisions and timer() - last_hit_time >= 1.0:
             life -= 1
@@ -250,7 +253,7 @@ while run:
                 hazard.respawn()
 
         if rel_time:
-            remaining = 2.5 - (timer() - last_time)
+            remaining = 3.0 - (timer() - last_time)
             if remaining <= 0:
                 num_fire = 0
                 rel_time = False
@@ -275,6 +278,7 @@ while run:
         window.blit(title, title.get_rect(center=(win_width // 2, win_height // 2 - 25)))
         window.blit(message, message.get_rect(center=(win_width // 2, win_height // 2 + 35)))
         draw_hud()
+        # Automatically start a fresh game three seconds after the result screen.
         if timer() - finish_time >= 3:
             reset_game()
 
