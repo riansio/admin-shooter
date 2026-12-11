@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000">
+  <defs>
+    <radialGradient id="nebula" cx="72%" cy="30%" r="65%">
+      <stop offset="0" stop-color="#253b78"/><stop offset=".35" stop-color="#17275a"/><stop offset=".75" stop-color="#090d24"/><stop offset="1" stop-color="#02040f"/>
+    </radialGradient>
+    <radialGradient id="cloud1" cx="50%" cy="50%" r="50%"><stop stop-color="#7d55ff" stop-opacity=".42"/><stop offset="1" stop-color="#7d55ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="cloud2" cx="50%" cy="50%" r="50%"><stop stop-color="#35bdf1" stop-opacity=".34"/><stop offset="1" stop-color="#35bdf1" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#nebula)"/>
+  <ellipse cx="1180" cy="240" rx="460" ry="250" fill="url(#cloud1)"/><ellipse cx="380" cy="520" rx="420" ry="300" fill="url(#cloud2)"/>
+  <g fill="#fff">
+    <circle cx="80" cy="90" r="2"/><circle cx="210" cy="160" r="1.5"/><circle cx="330" cy="70" r="2.5"/><circle cx="470" cy="220" r="1.5"/><circle cx="610" cy="120" r="2"/><circle cx="740" cy="300" r="1.5"/><circle cx="870" cy="100" r="2.2"/><circle cx="1010" cy="180" r="1.5"/><circle cx="1160" cy="80" r="2"/><circle cx="1320" cy="210" r="1.5"/><circle cx="1490" cy="120" r="2.5"/><circle cx="1560" cy="360" r="1.5"/>
+    <circle cx="130" cy="420" r="2"/><circle cx="280" cy="350" r="1.5"/><circle cx="430" cy="520" r="2.5"/><circle cx="590" cy="390" r="1.5"/><circle cx="710" cy="610" r="2"/><circle cx="820" cy="430" r="1.5"/><circle cx="960" cy="560" r="2.5"/><circle cx="1080" cy="390" r="1.5"/><circle cx="1210" cy="600" r="2"/><circle cx="1370" cy="460" r="1.5"/><circle cx="1520" cy="650" r="2.5"/>
+    <circle cx="70" cy="760" r="1.5"/><circle cx="200" cy="900" r="2"/><circle cx="350" cy="790" r="1.5"/><circle cx="530" cy="920" r="2.5"/><circle cx="670" cy="760" r="1.5"/><circle cx="840" cy="880" r="2"/><circle cx="990" cy="790" r="1.5"/><circle cx="1160" cy="930" r="2.5"/><circle cx="1290" cy="760" r="1.5"/><circle cx="1450" cy="890" r="2"/>
+  </g>
+  <g stroke="#70dfff" stroke-opacity=".2" stroke-width="2"><path d="M0 760C330 690 520 820 800 720s520-90 800-20" fill="none"/><path d="M100 980C430 850 650 930 900 820s440-100 700-30" fill="none"/></g>
+</svg>

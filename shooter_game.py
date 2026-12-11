@@ -1,18 +1,19 @@
-"""Futuristic arcade shooter built with pygame.
-
-Controls remain unchanged: left/right arrows to move, Space to fire.
-"""
 from pygame import *
 from random import randint
-from time import time as timer  # dipakai untuk fitur reload
+from time import time as timer
 from pathlib import Path
-
+import math
+import wave
+import struct
+import random
 
 ASSET_DIR = Path(__file__).resolve().parent / "assets"
+img_back = str(ASSET_DIR / "space_background.svg")
 img_hero = str(ASSET_DIR / "rocket.svg")
 img_enemy = str(ASSET_DIR / "ufo.svg")
 img_bullet = str(ASSET_DIR / "bullet.svg")
 img_ast = str(ASSET_DIR / "asteroid.svg")
+AMBIENCE_PATH = ASSET_DIR / "deep_space.wav"
 
 score = 0
 lost = 0
@@ -25,14 +26,48 @@ win_height = 600
 FPS = 60
 
 init()
+mixer.init()
 font.init()
 font_title = font.Font(None, 76)
 font2 = font.Font(None, 32)
 font_small = font.Font(None, 24)
 
 
+def generate_deep_space_audio(path, duration=90):
+    """Generate a quiet, long-running outer-space ambience (mono, 22050 Hz)."""
+    sample_rate = 22050
+    rng = random.Random(4217)
+    with wave.open(str(path), "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(sample_rate)
+        frames = bytearray()
+        slow_hum = (42.0, 63.0, 84.0)
+        for i in range(duration * sample_rate):
+            t = i / sample_rate
+            # Slow drifting drone plus very low-level filtered noise.
+            drone = sum(math.sin(2 * math.pi * freq * t) for freq in slow_hum)
+            drift = math.sin(2 * math.pi * 0.035 * t) * 0.45
+            noise = (rng.random() * 2 - 1) * 0.055
+            shimmer = math.sin(2 * math.pi * (180 + 25 * math.sin(2 * math.pi * 0.04 * t)) * t) * 0.018
+            envelope = min(1.0, t / 3.0, (duration - t) / 3.0)
+            sample = int(max(-32768, min(32767, (drone * 1450 + drift * 350 + noise * 900 + shimmer * 600) * envelope)))
+            frames += struct.pack("<h", sample)
+        wav.writeframes(frames)
+
+
+def ensure_audio():
+    try:
+        if not AMBIENCE_PATH.exists() or AMBIENCE_PATH.stat().st_size < 1000:
+            generate_deep_space_audio(AMBIENCE_PATH)
+    except OSError:
+        pass
+
+
+ensure_audio()
+
+
 def load_sprite(path, size, fallback_color):
-    """Load a transparent SVG sprite and scale it; draw a fallback if unsupported."""
     try:
         return transform.smoothscale(image.load(path).convert_alpha(), size)
     except (error, FileNotFoundError):
@@ -96,14 +131,29 @@ class Bullet(GameSprite):
 
 
 window = display.set_mode((win_width, win_height))
-display.set_caption("NEON FRONTIER | Space Defense")
+display.set_caption("NEON FRONTIER | Deep Space")
 clock = time.Clock()
 
-# Keep the existing audio setup unchanged; audio files can be added later.
-mixer.init()
-mixer.music.load('space.ogg')
-mixer.music.play()
-fire_sound = mixer.Sound('fire.ogg')
+try:
+    if AMBIENCE_PATH.exists():
+        mixer.music.load(str(AMBIENCE_PATH))
+        mixer.music.set_volume(0.38)
+        mixer.music.play(-1)
+    else:
+        mixer.music.load('space.ogg')
+        mixer.music.play(-1)
+except (mixer.error, FileNotFoundError, OSError):
+    pass
+
+try:
+    fire_sound = mixer.Sound('fire.ogg')
+except (mixer.error, FileNotFoundError, OSError):
+    fire_sound = None
+
+try:
+    background = transform.smoothscale(image.load(img_back).convert_alpha(), (win_width, win_height))
+except (error, FileNotFoundError):
+    background = None
 
 ship = Player(img_hero, win_width // 2 - 30, win_height - 105, 60, 76, 9)
 monsters = sprite.Group()
@@ -126,7 +176,9 @@ stars = [(randint(0, win_width), randint(0, win_height), randint(1, 3)) for _ in
 
 
 def draw_background():
-    """Draw a dark neon starfield instead of loading a background image."""
+    if background is not None:
+        window.blit(background, (0, 0))
+        return
     window.fill((5, 8, 24))
     for y in range(0, win_height, 4):
         shade = 9 + int(13 * y / win_height)
@@ -134,7 +186,6 @@ def draw_background():
     for x, y, radius in stars:
         draw.circle(window, (95 + radius * 35, 155 + radius * 25, 255), (x, y), radius)
     draw.line(window, (20, 190, 255), (0, 57), (win_width, 57), 1)
-    draw.line(window, (18, 106, 175), (12, win_height - 12), (win_width - 12, win_height - 12), 1)
 
 
 def draw_hud():
@@ -169,7 +220,8 @@ while run:
         elif e.type == KEYDOWN and e.key == K_SPACE and not finish:
             if num_fire < 5 and not rel_time:
                 num_fire += 1
-                fire_sound.play()
+                if fire_sound is not None:
+                    fire_sound.play()
                 ship.fire()
                 if num_fire >= 5:
                     last_time = timer()
